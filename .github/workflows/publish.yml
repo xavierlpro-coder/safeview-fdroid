@@ -1,0 +1,79 @@
+# Rebuilds the signed F-Droid index from the APKs in fdroid/repo/ and deploys it to GitHub Pages.
+# Triggered by the SafeView release workflow (push of a new APK) or manually.
+#
+# Required secrets (repository signing key of the F-Droid index, NOT the app signing key):
+#   FDROID_KEYSTORE_BASE64  base64 of fdroid/keystore.p12 (PKCS12)
+#   FDROID_KEYSTORE_PASS    keystore password
+#   FDROID_KEY_ALIAS        key alias
+#   FDROID_KEY_PASS         key password (same as keystore password for PKCS12)
+name: Publish F-Droid repo
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "fdroid/repo/*.apk"
+      - "fdroid/metadata/**"
+      - "fdroid/config.yml"
+      - ".github/workflows/publish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install fdroidserver
+        run: pip install fdroidserver==2.4.6
+
+      - name: Restore repo signing key
+        env:
+          FDROID_KEYSTORE_BASE64: ${{ secrets.FDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$FDROID_KEYSTORE_BASE64" || { echo "::error::FDROID_KEYSTORE_BASE64 secret missing"; exit 1; }
+          mkdir -p fdroid/repo
+          echo "$FDROID_KEYSTORE_BASE64" | base64 -d > fdroid/keystore.p12
+          chmod 600 fdroid/keystore.p12 fdroid/config.yml
+
+      - name: Update index
+        working-directory: fdroid
+        env:
+          FDROID_KEYSTORE_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+          FDROID_KEY_ALIAS: ${{ secrets.FDROID_KEY_ALIAS }}
+          FDROID_KEY_PASS: ${{ secrets.FDROID_KEY_PASS }}
+        run: fdroid update --verbose
+
+      - name: Remove signing key
+        if: always()
+        run: rm -f fdroid/keystore.p12
+
+      - name: Stage site (index served under /repo, matching repo_url)
+        run: |
+          mkdir -p site
+          cp -r fdroid/repo site/repo
+          printf '<!doctype html><meta charset="utf-8"><title>SafeView F-Droid</title><p>Dépôt F-Droid de SafeView : ajoutez <code>https://xavierlpro-coder.github.io/safeview-fdroid/repo</code> dans le client F-Droid.</p>\n' > site/index.html
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

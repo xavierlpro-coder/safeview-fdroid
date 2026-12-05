@@ -1,0 +1,20 @@
+# Repo signing material: never committed (restored from secrets in CI)
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# fdroidserver working dirs and generated output (the index is published to Pages, not committed)
+fdroid/tmp/
+fdroid/archive/
+fdroid/repo/index*
+fdroid/repo/entry.*
+fdroid/repo/diff/
+fdroid/repo/icons*/
+fdroid/repo/*/
+fdroid/repo/*.html
+fdroid/repo/*.css
+fdroid/repo/*.png
+fdroid/stats/
+fdroid/.fdroid*
+fdroid/.cache/

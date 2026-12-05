@@ -1,0 +1,19 @@
+# Metadata of SafeView in this binary repository (no build recipe: APKs are built and
+# signed by the SafeView release workflow, then pushed to fdroid/repo/).
+AuthorName: xavierlpro-coder
+Categories:
+  - Navigation
+  - Science & Education
+SourceCode: https://github.com/xavierlpro-coder/SafeView
+IssueTracker: https://github.com/xavierlpro-coder/SafeView/issues
+
+Name: SafeView
+Summary: Sommets visibles incrustés sur l'image de la caméra
+Description: |-
+  SafeView affiche sur l'image en direct de la caméra arrière le nom, l'altitude
+  et la distance des sommets réellement visibles depuis votre position.
+
+  * Fonctionne sans services Google (capteurs Android standard, LocationManager)
+  * Données ouvertes : OpenStreetMap pour les sommets, modèle de terrain ouvert
+  * Portée de recherche réglable
+
