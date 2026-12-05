@@ -1,6 +1,7 @@
 # Metadata of SafeView in this binary repository (no build recipe: APKs are built and
 # signed by the SafeView release workflow, then pushed to fdroid/repo/).
 AuthorName: xavierlpro-coder
+License: GPL-3.0-or-later
 Categories:
   - Navigation
   - Science & Education

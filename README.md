@@ -34,3 +34,7 @@ Seuls les APK, `fdroid/config.yml` et `fdroid/metadata/` sont versionnés ; l'in
 4. **Côté SafeView** : secret `FDROID_REPO_TOKEN` = PAT à grain fin, *Contents: read and write* sur ce dépôt uniquement.
 
 Le premier `publish.yml` réussi a besoin d'au moins un APK ; on peut le lancer à la main (*Run workflow*) pour vérifier les secrets.
+
+## Licence
+
+GPL-3.0-or-later, comme SafeView (`LICENSE`).
